@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Book Depot </title>
+<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 100 100" width="42" height="42">
+        <circle cx="50" cy="50" r="45" fill="#ff9800"/>
+        <path d="M30 30 L50 25 L70 30 L70 70 L50 65 L30 70 Z" fill="white"/>
+        <line x1="50" y1="25" x2="50" y2="65" stroke="#ff9800" stroke-width="2"/>
+      </svg>
+      <div>
+        <div class="logo-name">The Book Deopot</div>
+        <div class="tagline">Your Favourite Book Store</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#" onclick="showPage('home');return false;">Home</a>
+      <a href="#" onclick="showPage('books');return false;">Books</a>
+      <a href="#" onclick="showPage('wishlist');return false;">Wishlist ❤️</a>
+      <a href="#" onclick="showPage('contact');return false;">Contact</a>
+    </nav>
+    <div id="cartTop" onclick="toggleCart()">
+      🛒 <span id="cartCountTop">0</span>
+      <div id="cartDropdown" class="cart-dropdown">
+        <ul id="cartList"><li class="empty-cart">Cart is empty</li></ul>
+        <div id="cartTotal" class="cart-total-line"></div>
+        <button class="checkout-btn" onclick="event.stopPropagation();checkout()">Checkout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<div id="page-home">
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Discover Your Next<br><span class="hero-accent">Great Read</span></h2>
+      <p>Thousands of books, delivered to your door. Fiction, fantasy, science &amp; more.</p>
+      <button class="hero-btn" onclick="showPage('books')">Browse Books →</button>
+    </div>
+    <img class="hero-img" src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=600&q=80" alt="Books">
+  </div>
+
+  <section class="section">
+    <h2 class="section-heading">Browse by Genre</h2>
+    <div class="genres" id="genre-chips"></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-heading">Popular Books</h2>
+    <div class="books" id="featured-books"></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-heading">Get a Recommendation ✨</h2>
+    <p class="form-desc">Tell us about yourself and we'll pick the perfect book for you.</p>
+    <div class="rec-form-wrap">
+      <form class="rec-form" onsubmit="submitRec(event)">
+        <div class="rec-row">
+          <div class="rec-field">
+            <label for="rec-name">Your Name</label>
+            <input type="text" id="rec-name" placeholder="Enter your name" required/>
+          </div>
+          <div class="rec-field">
+            <label for="rec-dob">Date of Birth</label>
+            <input type="date" id="rec-dob" required/>
+          </div>
+          <div class="rec-field">
+            <label for="rec-genre">Preferred Genre</label>
+            <select id="rec-genre">
+              <option value="">-- Select a Genre --</option>
+              <option>Fiction</option>
+              <option>Fantasy</option>
+              <option>Science</option>
+              <option>Self Help</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Get Recommendations</button>
+      </form>
+    </div>
+    <div id="rec-result"></div>
+  </section>
+</div>
+
+
+<div id="page-books" style="display:none;">
+  <div class="page-banner">
+    <h2>All Books</h2>
+    <p>Browse our full catalogue</p>
+  </div>
+  <section class="section">
+    <div class="books-toolbar">
+      <input type="text" id="search-input" placeholder="🔍  Search title or author…" oninput="renderBooks()" class="search-input"/>
+      <select id="filter-genre" onchange="renderBooks()" class="filter-select">
+        <option value="">All Genres</option>
+        <option>Fiction</option><option>Fantasy</option><option>Science</option><option>Self Help</option>
+      </select>
+      <select id="sort-select" onchange="renderBooks()" class="filter-select">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+    <p id="result-count" class="result-count"></p>
+    <div class="books" id="all-books"></div>
+  </section>
+</div>
+
+
+<div id="page-wishlist" style="display:none;">
+  <div class="page-banner">
+    <h2>My Wishlist</h2>
+    <p>Books you've saved for later</p>
+  </div>
+  <section class="section">
+    <div id="react-wishlist-root"></div>
+  </section>
+</div>
+
+
+<div id="page-contact" style="display:none;">
+  <div class="page-banner">
+    <h2>Find Us</h2>
+    <p>Visit BookNest in Mumbai</p>
+  </div>
+  <section class="section">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>BookNest Store</h3>
+        <p>📍 Vidyavihar, Mumbai, Maharashtra</p>
+        <p>📞 +91 98765 43210</p>
+        <p>📧 hello@booknest.in</p>
+        <p>🕐 Mon–Sat: 10am – 8pm</p>
+        <form class="contact-form" onsubmit="submitContact(event)">
+          <input type="text" placeholder="Your name" required/>
+          <input type="email" placeholder="Your email" required/>
+          <textarea placeholder="Your message" rows="4" required></textarea>
+          <button type="submit" class="submit-btn">Send Message</button>
+        </form>
+      </div>
+      <div id="map"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 BookNest</span>
+    <span>Made by Muskaan</span>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script>
+
+const DEFAULT_BOOKS = [
+  {id:1,title:"Atomic Habits",     author:"James Clear",      genre:"Self Help",price:499,rating:5,
+   img:"https://cdn.penguin.co.in/wp-content/uploads/2024/05/9781847943910-1.jpg",
+   desc:"Tiny changes, remarkable results. A proven framework for getting 1% better every day.",
+   amazon:"https://www.amazon.com/Atomic-Habits-Proven-Build-Break/dp/0735211299"},
+  {id:2,title:"Harry Potter",      author:"J.K. Rowling",     genre:"Fantasy",  price:699,rating:4,
+   img:"https://m.media-amazon.com/images/I/81YOuOGFCJL.jpg",
+   desc:"The boy who lived — a timeless journey into the wizarding world.",
+   amazon:"https://www.amazon.in/Harry-Potter-Philosophers-Stone-Rowling/dp/1408855658"},
+  {id:3,title:"Book Lovers",       author:"Emily Henry",       genre:"Fiction",  price:399,rating:4,
+   img:"https://m.media-amazon.com/images/I/71f7r8yyrxLg",
+   desc:"A hilarious enemies-to-lovers romance set in small-town America.",
+   amazon:"https://www.amazon.in/Book-Lovers-hilarious-enemies-lovers/dp/0241995345"},
+  {id:4,title:"The Alchemist",     author:"Paulo Coelho",      genre:"Fiction",  price:299,rating:5,
+   img:"https://m.media-amazon.com/images/I/81FPzmB5fgL.jpg",
+   desc:"An inspirational story about following your dreams and listening to your heart.",
+   amazon:"https://www.amazon.in/Alchemist-Paulo-Coelho/dp/8172234988"},
+  {id:5,title:"Sapiens",           author:"Yuval Noah Harari", genre:"Science",  price:549,rating:5,
+   img:"https://m.media-amazon.com/images/I/713jIoMO3UL.jpg",
+   desc:"A brief history of humankind — how Homo sapiens came to rule the world.",
+   amazon:"https://www.amazon.in/Sapiens-Humankind-Yuval-Noah-Harari/dp/0099590085"},
+  {id:6,title:"The Power of Now",  author:"Eckhart Tolle",     genre:"Self Help",price:349,rating:4,
+   img:"https://m.media-amazon.com/images/I/714OAH6GJGL.jpg",
+   desc:"A guide to spiritual enlightenment grounded in living in the present moment.",
+   amazon:"https://www.amazon.in/Power-Now-Guide-Spiritual-Enlightenment/dp/8190105914"},
+  {id:7,title:"1984",              author:"George Orwell",     genre:"Fiction",  price:249,rating:5,
+   img:"https://m.media-amazon.com/images/I/71kxa2BP+wL.jpg",
+   desc:"A chilling vision of a totalitarian future where Big Brother watches your every move.",
+   amazon:"https://www.amazon.in/1984-Signet-Classics-George-Orwell/dp/0451524934"},
+  {id:8,title:"A Brief History of Time",author:"Stephen Hawking",genre:"Science",price:399,rating:5,
+   img:"https://m.media-amazon.com/images/I/A1xkFZX5k-L.jpg",
+   desc:"Stephen Hawking's landmark book on cosmology — from the Big Bang to black holes.",
+   amazon:"https://www.amazon.in/Brief-History-Time-Stephen-Hawking/dp/0857501003"},
+];
+
+
+function getBooks(){ return JSON.parse(localStorage.getItem("bn_books")) || DEFAULT_BOOKS; }
+function getCart() { return JSON.parse(localStorage.getItem("bn_cart"))  || {}; }
+function getWish() { return JSON.parse(localStorage.getItem("bn_wish"))  || []; }
+function getRecs() { return JSON.parse(localStorage.getItem("bn_recs"))  || []; }
+function saveCart(c){ localStorage.setItem("bn_cart", JSON.stringify(c)); }
+function saveWish(w){ localStorage.setItem("bn_wish", JSON.stringify(w)); }
+function saveRecs(r){ localStorage.setItem("bn_recs", JSON.stringify(r)); }
+localStorage.setItem("bn_books", JSON.stringify(DEFAULT_BOOKS));
+
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2400);
+}
+
+
+function showPage(name){
+  ["home","books","wishlist","contact"].forEach(p=>
+    document.getElementById("page-"+p).style.display= p===name?"block":"none"
+  );
+  if(name==="books")   renderBooks();
+  if(name==="contact") initMap();
+  if(name==="wishlist") renderReactWishlist();
+  window.scrollTo(0,0);
+}
+
+
+const GENRES=[{label:"📖 Fiction",val:"Fiction"},{label:"🧙 Fantasy",val:"Fantasy"},{label:"🔬 Science",val:"Science"},{label:"💡 Self Help",val:"Self Help"}];
+function renderGenreChips(){
+  document.getElementById("genre-chips").innerHTML=GENRES.map(g=>`
+    <div class="genre-chip" onclick="showPage('books');setTimeout(()=>{document.getElementById('filter-genre').value='${g.val}';renderBooks();},50)">${g.label}</div>
+  `).join("");
+}
+
+function stars(n){ return "★".repeat(n)+"☆".repeat(5-n); }
+
+
+function bookCard(b){
+  const wished=getWish().includes(b.id);
+  return `
+    <div class="book">
+      <a href="${b.amazon}" target="_blank" rel="noreferrer">
+        <img src="${b.img}" alt="${b.title}" onerror="this.src='https://placehold.co/120x160/eee/999?text=Book'">
+      </a>
+      <h4>${b.title}</h4>
+      <p class="book-author">${b.author}</p>
+      <div class="rating">${stars(b.rating)}</div>
+      <div class="price">₹${b.price}</div>
+      <div class="card-actions">
+        <button class="wish-icon${wished?" wished":""}" onclick="toggleWish(${b.id},this)">${wished?"❤️":"🤍"}</button>
+        <button class="add-btn" onclick="addToCart(${b.id})">Add to Cart</button>
+      </div>
+    </div>`;
+}
+
+
+function renderFeatured(){
+  document.getElementById("featured-books").innerHTML=getBooks().slice(0,4).map(bookCard).join("");
+}
+
+function renderBooks(){
+  let books=getBooks();
+  const q    =(document.getElementById("search-input")?.value||"").toLowerCase();
+  const genre= document.getElementById("filter-genre")?.value||"";
+  const sort = document.getElementById("sort-select")?.value||"default";
+  if(q)     books=books.filter(b=>b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q));
+  if(genre) books=books.filter(b=>b.genre===genre);
+  if(sort==="price-asc")  books=[...books].sort((a,b)=>a.price-b.price);
+  if(sort==="price-desc") books=[...books].sort((a,b)=>b.price-a.price);
+  if(sort==="rating")     books=[...books].sort((a,b)=>b.rating-a.rating);
+  document.getElementById("result-count").textContent=`Showing ${books.length} book${books.length!==1?"s":""}`;
+  document.getElementById("all-books").innerHTML=books.length
+    ? books.map(bookCard).join("")
+    : "<p class='no-results'>No books found.</p>";
+}
+
+function addToCart(id){
+  const book=getBooks().find(b=>b.id===id); if(!book) return;
+  const cart=getCart();
+  cart[id]?cart[id].qty++:(cart[id]={...book,qty:1});
+  saveCart(cart); updateCartUI();
+  showToast('"'+book.title+'" added to cart 🛒');
+}
+
+function updateCartUI(){
+  const items=Object.values(getCart());
+  const count=items.reduce((s,i)=>s+i.qty,0);
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById("cartCountTop").textContent=count;
+  document.getElementById("cartList").innerHTML=items.length
+    ? items.map(i=>`<li><span>${i.title}</span><span>×${i.qty} — ₹${i.price*i.qty}</span></li>`).join("")
+    : "<li class='empty-cart'>Cart is empty</li>";
+  document.getElementById("cartTotal").textContent=items.length?"Total: ₹"+total:"";
+}
+
+function toggleCart(){ document.getElementById("cartDropdown").classList.toggle("open"); }
+
+document.addEventListener("click",e=>{
+  if(!document.getElementById("cartTop").contains(e.target))
+    document.getElementById("cartDropdown").classList.remove("open");
+});
+
+function checkout(){
+  if(!Object.keys(getCart()).length){ showToast("Your cart is empty!"); return; }
+  saveCart({}); updateCartUI();
+  showToast("✅ Order placed! Thanks for shopping at BookNest.");
+}
+
+
+function toggleWish(id,btn){
+  let wish=getWish();
+  if(wish.includes(id)){
+    wish=wish.filter(x=>x!==id);
+    btn.textContent="🤍"; btn.classList.remove("wished");
+    showToast("Removed from wishlist");
+  } else {
+    wish.push(id);
+    btn.textContent="❤️"; btn.classList.add("wished");
+    showToast("Saved to wishlist ❤️");
+  }
+  saveWish(wish);
+}
+
+
+function submitRec(e){
+  e.preventDefault();
+  const name =document.getElementById("rec-name").value.trim();
+  const dob  =document.getElementById("rec-dob").value;
+  const genre=document.getElementById("rec-genre").value;
+  if(!genre){ showToast("Please select a genre!"); return; }
+  const age  =Math.floor((new Date()-new Date(dob))/(365.25*24*3600*1000));
+  const picks=getBooks().filter(b=>b.genre===genre).slice(0,2);
+  saveRecs([{name,age,genre,books:picks.map(b=>b.title),date:new Date().toLocaleDateString()},...getRecs()].slice(0,10));
+  document.getElementById("rec-result").innerHTML=`
+    <div class="rec-card">
+      <h3>Hi ${name}! 👋 (Age ${age})</h3>
+      <p>Based on your love of <strong>${genre}</strong>, we recommend:</p>
+      <div class="rec-books-row">
+        ${picks.map(b=>`
+          <div class="rec-book-chip">
+            <img src="${b.img}" onerror="this.src='https://placehold.co/60x80?text=Book'" alt="${b.title}"/>
+            <div>
+              <strong>${b.title}</strong><br>
+              <small>${b.author}</small><br>
+              <span class="price">₹${b.price}</span><br>
+              <button class="add-btn" style="width:auto;padding:5px 12px;font-size:12px;margin-top:6px;" onclick="addToCart(${b.id})">Add to Cart</button>
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+
+function submitContact(e){ e.preventDefault(); showToast("✅ Message sent!"); e.target.reset(); }
+
+
+let mapInited=false;
+function initMap(){
+  if(mapInited) return; mapInited=true;
+  setTimeout(()=>{
+    const m=L.map("map").setView([19.0760,72.8777],14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(m);
+    L.marker([19.0760,72.8777]).addTo(m).bindPopup("📚 BookNest Store").openPopup();
+  },100);
+}
+
+
+renderGenreChips();
+renderFeatured();
+updateCartUI();
+</script>
+
+
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+function WishlistPage(){
+  const [wishIds,setWishIds]=useState(()=>JSON.parse(localStorage.getItem("bn_wish")||"[]"));
+  const [allBooks]=useState(()=>JSON.parse(localStorage.getItem("bn_books")||"[]"));
+
+  useEffect(()=>{
+    localStorage.setItem("bn_wish",JSON.stringify(wishIds));
+  },[wishIds]);
+
+  const wishBooks=allBooks.filter(b=>wishIds.includes(b.id));
+  const total=wishBooks.reduce((s,b)=>s+b.price,0);
+  const remove=id=>setWishIds(p=>p.filter(x=>x!==id));
+
+  const cartAdd=(book)=>{
+    const cart=JSON.parse(localStorage.getItem("bn_cart")||"{}");
+    cart[book.id]?cart[book.id].qty++:(cart[book.id]={...book,qty:1});
+    localStorage.setItem("bn_cart",JSON.stringify(cart));
+    if(typeof updateCartUI==="function") updateCartUI();
+    if(typeof showToast==="function") showToast('"'+book.title+'" added to cart 🛒');
+  };
+
+  if(!wishBooks.length) return(
+    <div className="wish-empty">
+      <div style={{fontSize:"56px",marginBottom:"12px"}}>🤍</div>
+      <h3>Your wishlist is empty</h3>
+      <p>Click 🤍 on any book to save it here.</p>
+      <button className="submit-btn" style={{marginTop:"16px"}}
+        onClick={()=>{document.getElementById("page-wishlist").style.display="none";document.getElementById("page-books").style.display="block";window.scrollTo(0,0);}}>
+        Browse Books →
+      </button>
+    </div>
+  );
+
+  return(
+    <div>
+      <div className="wish-summary-bar">
+        <span>{wishBooks.length} book{wishBooks.length!==1?"s":""} saved</span>
+        <strong style={{color:"#e91e63",fontSize:"16px"}}>Total ₹{total}</strong>
+        <button className="submit-btn" style={{padding:"8px 20px"}} onClick={()=>{ wishBooks.forEach(cartAdd); if(typeof showToast==="function") showToast("All wishlist books added to cart 🛒"); }}>Add All to Cart 🛒</button>
+      </div>
+      <div className="wish-grid">
+        {wishBooks.map(b=>(
+          <div key={b.id} className="wish-card">
+            <a href={b.amazon} target="_blank" rel="noreferrer">
+              <img src={b.img} alt={b.title} onError={e=>e.target.src="https://placehold.co/80x110?text=Book"}/>
+            </a>
+            <div className="wish-card-info">
+              <h4>{b.title}</h4>
+              <p className="book-author">{b.author}</p>
+              <div className="rating">{"★".repeat(b.rating)+"☆".repeat(5-b.rating)}</div>
+              <div className="price">₹{b.price}</div>
+              <p style={{fontSize:"12px",color:"#666",margin:"6px 0 10px",lineHeight:"1.5"}}>{b.desc}</p>
+              <div style={{display:"flex",gap:"8px",flexWrap:"wrap"}}>
+                <button className="add-btn" style={{width:"auto",padding:"6px 14px",fontSize:"12px"}} onClick={()=>cartAdd(b)}>Add to Cart</button>
+                <button className="remove-wish-btn" onClick={()=>remove(b.id)}>✕ Remove</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function renderReactWishlist(){
+  const root=document.getElementById("react-wishlist-root");
+  if(!root) return;
+  if(!root._rr) root._rr=ReactDOM.createRoot(root);
+  root._rr.render(<WishlistPage/>);
+}
+</script>
+
+</body>
+</html>
